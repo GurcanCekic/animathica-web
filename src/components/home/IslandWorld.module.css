@@ -1,0 +1,51 @@
+.portal {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-width: none;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+    #249eea,
+    #79e0fa,
+    #fff1ae
+  );
+
+  font-family:
+    "Nunito",
+    "Arial Rounded MT Bold",
+    "Trebuchet MS",
+    system-ui,
+    sans-serif;
+}
+
+.world {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  font-family: inherit;
+}
+
+.logo {
+  position: absolute;
+
+  top: clamp(12px, 2.5vh, 28px);
+  left: clamp(14px, 2.5vw, 40px);
+
+  width: clamp(115px, 15vw, 245px);
+  height: auto;
+
+  filter: drop-shadow(0 3px 8px #fff9);
+
+  pointer-events: none;
+  user-select: none;
+}
