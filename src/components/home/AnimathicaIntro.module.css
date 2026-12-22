@@ -1,0 +1,294 @@
+
+.intro {
+  --bg: #100f25;
+  --ink: #f8f5ff;
+  --muted: #bcb6d4;
+  --panel: #24213dcc;
+  --line: #a89cda30;
+  --glow: #8057d844;
+  --glow2: #16b9d525;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  color-scheme: dark;
+  color: var(--ink);
+
+  font-family:
+    "Nunito",
+    "Arial Rounded MT Bold",
+    "Trebuchet MS",
+    system-ui,
+    sans-serif;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 30%,
+      var(--glow2),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 75% 65%,
+      var(--glow),
+      transparent 60%
+    ),
+    var(--bg);
+}
+
+.header,
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 20px clamp(18px, 5vw, 70px);
+
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.headerLogo {
+  display: block;
+  width: 140px;
+  height: auto;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 10px 16px;
+
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 3px solid #9b70ff;
+}
+
+.button:disabled {
+  cursor: default;
+}
+
+.main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+  width: min(100%, 1100px);
+  aspect-ratio: 2 / 1;
+
+  display: grid;
+  place-items: center;
+}
+
+.progress {
+  position: absolute;
+  bottom: 28px;
+
+  width: min(70%, 360px);
+
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.track {
+  height: 4px;
+  margin-top: 12px;
+
+  background: var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bar {
+  width: 0;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #19b5d5,
+    #ffd65a,
+    #ff8051,
+    #b76de3
+  );
+}
+
+@media (max-width: 600px) {
+  .header,
+  .footer {
+    padding: 14px;
+    letter-spacing: 0;
+  }
+
+  .header {
+    gap: 8px;
+  }
+
+  .headerLogo {
+    width: 105px;
+  }
+
+  .controls {
+    gap: 4px;
+  }
+
+  .stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    transition: opacity 0.7s, transform 0.7s;
+  }
+
+  .footer {
+    font-size: 10px;
+  }
+}
+
+
+/* Final brand presentation */
+
+.copy {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s, transform 0.7s;
+
+  pointer-events: none;
+}
+
+.brandLogo {
+  display: block;
+  width: min(76vw, 540px);
+  height: auto;
+  max-height: 30vh;
+  object-fit: contain;
+
+  filter: drop-shadow(
+    0 10px 25px #8970cc25
+  );
+}
+
+.pill {
+  display: none;
+}
+
+.brandTitle {
+  max-width: 900px;
+  margin: 20px 0 8px;
+
+  font-size: clamp(24px, 4vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.brandSubtitle {
+  max-width: 520px;
+  margin: 8px 0;
+
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* Completed introduction state */
+
+.done .copy {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.done .stage {
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+}
+
+.done .progress {
+  display: none;
+}
+
+/* Preserve native hidden behavior */
+
+.button[hidden] {
+  display: none;
+}
+
+/* Original SVG power label */
+
+.stage :global(.power-label) {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  fill: currentColor;
+  text-anchor: middle;
+}
+
+/* Mobile brand presentation */
+
+@media (max-width: 600px) {
+  .brandLogo {
+    width: 86vw;
+  }
+}
+
+/* Accessibility: reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .copy,
+  .done .stage,
+  .done .copy {
+    transition: none;
+  }
+}
+
