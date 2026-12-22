@@ -1,16 +1,105 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import IntroArtwork from "./IntroArtwork";
 import IntroBrand from "./IntroBrand";
+
+import {
+  startIntroAnimation,
+  BRAND_DISPLAY_DURATION,
+} from "./introAnimation";
+
 import styles from "./AnimathicaIntro.module.css";
 
-export default function AnimathicaIntro() {
-  const [isComplete, setIsComplete] = useState(false);
+type IntroStatus = "playing" | "brand" | "ready";
+
+type AnimathicaIntroProps = {
+  onReady?: () => void;
+};
+
+export default function AnimathicaIntro({
+  onReady,
+}: AnimathicaIntroProps) {
+  const introRef = useRef<HTMLDivElement>(null);
+
+  const [status, setStatus] =
+    useState<IntroStatus>("playing");
+
+  const isComplete = status !== "playing";
+
+  // Start and stop the original animation engine.
+  useEffect(() => {
+    if (
+      status !== "playing" ||
+      !introRef.current
+    ) {
+      return;
+    }
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    if (reducedMotion.matches) {
+        const frameId = window.requestAnimationFrame(() => {
+            setStatus("ready");
+    });
+
+    return () => {
+            window.cancelAnimationFrame(frameId);
+        };
+    }
+
+    const cleanup = startIntroAnimation({
+      root: introRef.current,
+
+      onComplete: () => {
+        if (reducedMotion.matches) {
+          setStatus("ready");
+        } else {
+          setStatus("brand");
+        }
+      },
+    });
+
+    return cleanup;
+  }, [status]);
+
+  // Preserve the original two-second brand delay.
+  useEffect(() => {
+    if (status !== "brand") {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setStatus("ready");
+    }, BRAND_DISPLAY_DURATION);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [status]);
+
+  // Notify the parent when the portal can be shown.
+  useEffect(() => {
+    if (status === "ready") {
+      onReady?.();
+    }
+  }, [status, onReady]);
+
+  function handleSkip() {
+    setStatus("ready");
+  }
+
+  function handleReplay() {
+    setStatus("playing");
+  }
 
   return (
     <div
+      ref={introRef}
       id="intro"
+      data-intro-status={status}
       className={`${styles.intro} ${
         isComplete ? styles.done : ""
       }`}
@@ -30,7 +119,7 @@ export default function AnimathicaIntro() {
             type="button"
             className={styles.button}
             hidden={isComplete}
-            onClick={() => setIsComplete(true)}
+            onClick={handleSkip}
           >
             Atla ↗
           </button>
@@ -40,7 +129,7 @@ export default function AnimathicaIntro() {
             type="button"
             className={styles.button}
             hidden={!isComplete}
-            onClick={() => setIsComplete(false)}
+            onClick={handleReplay}
           >
             ↻ Tekrar
           </button>
@@ -58,15 +147,16 @@ export default function AnimathicaIntro() {
           <IntroArtwork />
         </div>
 
-        <div aria-hidden={!isComplete}>
-          <IntroBrand />
-        </div>
+        <IntroBrand isVisible={isComplete} />
 
         <div className={styles.progress}>
           <span id="phase">Keşif başlıyor…</span>
 
           <div className={styles.track}>
-            <div id="bar" className={styles.bar} />
+            <div
+              id="bar"
+              className={styles.bar}
+            />
           </div>
         </div>
       </main>

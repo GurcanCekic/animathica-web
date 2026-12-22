@@ -2,9 +2,18 @@
 import Image from "next/image";
 import styles from "./AnimathicaIntro.module.css";
 
-export default function IntroBrand() {
+type IntroBrandProps = {
+  isVisible: boolean;
+};
+
+export default function IntroBrand({
+  isVisible,
+}: IntroBrandProps) {
   return (
-    <section className={styles.copy}>
+    <section
+      className={styles.copy}
+      aria-hidden={!isVisible}
+    >
       <Image
         src="/assets/brand/animathica-logo.webp"
         alt="Animathica"

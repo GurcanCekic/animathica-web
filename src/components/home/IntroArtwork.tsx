@@ -78,7 +78,7 @@ export default function IntroArtwork() {
       </g>
 
       {/* Girl character */}
-      <g id="girl" transform="translate(305 185)">
+      <g id="girl" transform="translate(150 180)">
         <ellipse
           cx="0"
           cy="153"
@@ -247,7 +247,7 @@ export default function IntroArtwork() {
       </g>
 
       {/* Boy character */}
-      <g id="boy" transform="translate(495 185)">
+      <g id="boy" transform="translate(650 180)">
         <ellipse
           cx="0"
           cy="153"
