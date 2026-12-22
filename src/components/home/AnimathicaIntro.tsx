@@ -21,6 +21,12 @@ export default function AnimathicaIntro({
   onReady,
 }: AnimathicaIntroProps) {
   const introRef = useRef<HTMLDivElement>(null);
+  const skipButtonRef = useRef<HTMLButtonElement>(null);
+  const replayButtonRef = useRef<HTMLButtonElement>(null);
+
+  const pendingFocusRef = useRef<"skip" | "replay" | null>(
+    null
+  )
 
   const [status, setStatus] =
     useState<IntroStatus>("playing");
@@ -54,6 +60,10 @@ export default function AnimathicaIntro({
       root: introRef.current,
 
       onComplete: () => {
+        if (document.activeElement === skipButtonRef.current) {
+          pendingFocusRef.current = "replay";
+        }
+
         if (reducedMotion.matches) {
           setStatus("ready");
         } else {
@@ -82,16 +92,39 @@ export default function AnimathicaIntro({
 
   // Notify the parent when the portal can be shown.
   useEffect(() => {
-    if (status === "ready") {
-      onReady?.();
+    if (
+      status === "playing" &&
+      pendingFocusRef.current === "skip"
+    ) {
+      pendingFocusRef.current = null;
+      skipButtonRef.current?.focus();
     }
-  }, [status, onReady]);
+
+    if (
+      status !== "playing" &&
+      pendingFocusRef.current === "replay"
+    ) {
+      pendingFocusRef.current = null;
+      replayButtonRef.current?.focus();
+    }
+  }, [status]);
 
   function handleSkip() {
+    pendingFocusRef.current = "replay";
     setStatus("ready");
   }
 
   function handleReplay() {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    if (reducedMotion.matches) {
+      replayButtonRef.current?.focus();
+      return;
+    }
+
+    pendingFocusRef.current = "skip";
     setStatus("playing");
   }
 
@@ -115,6 +148,7 @@ export default function AnimathicaIntro({
 
         <div className={styles.controls}>
           <button
+            ref={skipButtonRef}
             id="skip"
             type="button"
             className={styles.button}
@@ -125,6 +159,7 @@ export default function AnimathicaIntro({
           </button>
 
           <button
+            ref={replayButtonRef}
             id="replay"
             type="button"
             className={styles.button}
