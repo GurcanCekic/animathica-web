@@ -1,26 +1,149 @@
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
 import Image from "next/image";
 
 import WorldLandscape from "./WorldLandscape";
 import WorldIslands from "./WorldIslands";
+import WorldTravelers from "./WorldTravelers";
+import IslandDialog from "./IslandDialog";
+
+import type {
+  IslandDefinition,
+} from "./worldIslandData";
 
 import styles from "./IslandWorld.module.css";
 
+type JourneyStatus =
+  | "idle"
+  | "traveling"
+  | "arrived"
+  | "returning";
+
 export default function IslandWorld() {
+  const [selectedIsland, setSelectedIsland] =
+    useState<IslandDefinition | null>(null);
+
+  const [journeyStatus, setJourneyStatus] =
+    useState<JourneyStatus>("idle");
+
+  const pendingFocusIslandId =
+    useRef<IslandDefinition["id"] | null>(null);
+
+  function handleIslandSelect(
+    island: IslandDefinition
+  ) {
+    if (
+      journeyStatus !== "idle" ||
+      selectedIsland !== null
+    ) {
+      return;
+    }
+
+    setSelectedIsland(island);
+    setJourneyStatus("traveling");
+  }
+
+  function handleIslandReset() {
+    if (
+      selectedIsland === null ||
+      journeyStatus === "idle" ||
+      journeyStatus === "returning"
+    ) {
+      return;
+    }
+
+    pendingFocusIslandId.current =
+      selectedIsland.id;
+
+    if (journeyStatus === "arrived") {
+      setJourneyStatus("returning");
+      return;
+    }
+
+    // Preserve immediate cancellation
+    // during outbound travel.
+
+    setSelectedIsland(null);
+    setJourneyStatus("idle");
+  }
+
+  const handleIslandArrival = useCallback(() => {
+    setJourneyStatus((currentStatus) => {
+      if (currentStatus !== "traveling") {
+        return currentStatus;
+      }
+
+      return "arrived";
+    });
+  }, []);
+
+  const handleIslandReturnComplete =
+    useCallback(() => {
+      setSelectedIsland(null);
+      setJourneyStatus("idle");
+  }, []);
+
+  useEffect(() => {
+  if (journeyStatus !== "idle") {
+    return;
+  }
+
+  const islandId =
+    pendingFocusIslandId.current;
+
+  if (islandId === null) {
+    return;
+  }
+
+  const frameId =
+    requestAnimationFrame(() => {
+      document
+        .querySelector<SVGGElement>(
+          `#world-islands .island[data-i="${islandId}"]`
+        )
+        ?.focus({
+          preventScroll: true,
+        });
+
+      pendingFocusIslandId.current = null;
+    });
+
+  return () => {
+    cancelAnimationFrame(frameId);
+  };
+}, [journeyStatus]);
+
   return (
     <section
       id="portal"
       className={styles.portal}
       aria-label="Anadolu Adaları"
+      data-selected-island={
+        selectedIsland?.id ?? "none"
+      }
+      data-journey-status={journeyStatus}
     >
       <svg
         id="world"
         className={styles.world}
         viewBox="0 0 1600 900"
         preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
+          <linearGradient
+            id="traveler-cape"
+            x2="1"
+            y2="1"
+          >
+            <stop stopColor="#bd77f5" />
+            <stop offset="1" stopColor="#5633aa" />
+          </linearGradient>
           {/* Original sky gradient */}
           <linearGradient id="sky" x2="0" y2="1">
             <stop stopColor="#249eea" />
@@ -104,9 +227,53 @@ export default function IslandWorld() {
         </defs>
 
         <WorldLandscape />
-
-        <WorldIslands />
+        <WorldIslands
+          selectedIslandId={selectedIsland?.id ?? null}
+          isReturning={journeyStatus === "returning"}
+          onSelect={handleIslandSelect}
+          onReset={handleIslandReset}
+          onArrival={handleIslandArrival}
+          onReturnComplete={handleIslandReturnComplete}
+        />
+        <WorldTravelers />
       </svg>
+
+      {selectedIsland &&
+        journeyStatus === "traveling" && (
+          <div
+            className={styles.selectionPanel}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                handleIslandReset();
+              }
+            }}
+          >
+            <div role="status">
+              <span>Seçilen Ada</span>
+
+              <strong>
+                {selectedIsland.name}
+              </strong>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleIslandReset}
+            >
+              Seçimi Kaldır
+            </button>
+          </div>
+        )}
+
+        {selectedIsland &&
+          journeyStatus === "arrived" && (
+            <IslandDialog
+              island={selectedIsland}
+              isOpen={true}
+              onBack={handleIslandReset}
+            />
+        )}
 
       {/* Official Animathica brand logo */}
       <Image

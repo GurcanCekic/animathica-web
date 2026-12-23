@@ -49,3 +49,186 @@
   pointer-events: none;
   user-select: none;
 }
+
+/* Original floating island animation */
+
+.world :global(.float) {
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Pause floating when an island is selected. */
+
+.world :global(.island.active .float) {
+  animation-play-state: paused;
+}
+
+/* Respect the user's motion preference. */
+
+@media (prefers-reduced-motion: reduce) {
+  .world :global(.float) {
+    animation: none;
+  }
+}
+
+/* Original moving clouds */
+
+.world :global(.cloud) {
+  animation: drift 35s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(85px);
+  }
+}
+
+/* Original animated waterfalls */
+
+.world :global(.fall) {
+  animation: water 2s linear infinite;
+  stroke-dasharray: 30 4;
+}
+
+@keyframes water {
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+
+/* Reduced motion for environmental animations */
+
+@media (prefers-reduced-motion: reduce) {
+  .world :global(.cloud),
+  .world :global(.fall) {
+    animation: none;
+  }
+}
+
+/* Original island hover interaction */
+
+.world :global(.island) {
+  cursor: pointer;
+}
+
+.world :global(.hover-scale) {
+  transform-box: fill-box;
+  transform-origin: center;
+
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.35s;
+}
+
+.world :global(.island:hover .hover-scale),
+.world :global(.island:focus-visible .hover-scale) {
+  transform: scale(1.09);
+  filter: drop-shadow(0 0 12px #fff9);
+}
+
+/* Reduced motion for island interactions */
+
+@media (prefers-reduced-motion: reduce) {
+  .world :global(.hover-scale) {
+    transition: none;
+  }
+
+  .world :global(.island:hover .hover-scale),
+  .world :global(.island:focus-visible .hover-scale) {
+    transform: none;
+  }
+}
+
+/* Temporary island selection verification panel */
+
+.selectionPanel {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 16px 20px;
+
+  border: 1px solid #ffffff66;
+  border-radius: 16px;
+
+  background: #100f25ed;
+  color: #f8f5ff;
+
+  box-shadow: 0 8px 24px #0003;
+}
+
+.selectionPanel > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.selectionPanel span {
+  font-size: 12px;
+  color: #bcb6d4;
+}
+
+.selectionPanel strong {
+  font-size: 16px;
+}
+
+.selectionPanel button {
+  min-height: 44px;
+  padding: 8px 16px;
+
+  border: 1px solid #ffffff66;
+  border-radius: 999px;
+
+  background: #24213d;
+  color: #f8f5ff;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.selectionPanel button:hover {
+  background: #383451;
+}
+
+.selectionPanel button:focus-visible {
+  outline: 3px solid #ffd95c;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .selectionPanel {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+/* Synchronize world opacity restoration
+   with the original return animation. */
+
+.world :global(#world-islands.returning .island) {
+  transition: opacity 3s ease;
+  pointer-events: none;
+}
+
+/* Restore the world immediately when
+   reduced motion is requested. */
+
+@media (prefers-reduced-motion: reduce) {
+  .world :global(#world-islands.returning .island) {
+    transition: none;
+  }
+}
