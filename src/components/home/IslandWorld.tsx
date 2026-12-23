@@ -1,12 +1,17 @@
+
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
+import { useRouter } from "next/navigation";
+
 import Image from "next/image";
 
+import WorldDefinitions from "./WorldDefinitions";
 import WorldLandscape from "./WorldLandscape";
 import WorldIslands from "./WorldIslands";
 import WorldTravelers from "./WorldTravelers";
@@ -24,30 +29,133 @@ type JourneyStatus =
   | "arrived"
   | "returning";
 
+type IslandWorldContentProps = {
+  initialReturningIsland: IslandDefinition | null;
+  onDeparture: (island: IslandDefinition) => void;
+};
+
+/**
+ * Manages the island world lifecycle.
+ *
+ * Preserves educational departure information
+ * and recreates the world with the appropriate
+ * reverse journey when the homepage is restored.
+ */
 export default function IslandWorld() {
-  const [selectedIsland, setSelectedIsland] =
-    useState<IslandDefinition | null>(null);
+  const [worldVersion, setWorldVersion] =
+    useState(0);
 
-  const [journeyStatus, setJourneyStatus] =
-    useState<JourneyStatus>("idle");
+  const [
+    initialReturningIsland,
+    setInitialReturningIsland,
+  ] = useState<IslandDefinition | null>(null);
 
-  const pendingFocusIslandId =
-    useRef<IslandDefinition["id"] | null>(null);
+  const departedIslandRef =
+    useRef<IslandDefinition | null>(null);
 
-  function handleIslandSelect(
-    island: IslandDefinition
-  ) {
-    if (
-      journeyStatus !== "idle" ||
-      selectedIsland !== null
-    ) {
+  /**
+   * Remember the island before navigating
+   * to its educational destination.
+   */
+  const handleDeparture = useCallback(
+    (island: IslandDefinition) => {
+      departedIslandRef.current = island;
+    },
+    []
+  );
+
+  /**
+   * Restore the educational return journey
+   * when the preserved homepage becomes active.
+   */
+  useLayoutEffect(() => {
+    const departedIsland =
+      departedIslandRef.current;
+
+    if (departedIsland === null) {
       return;
     }
 
-    setSelectedIsland(island);
-    setJourneyStatus("traveling");
-  }
+    departedIslandRef.current = null;
 
+    setInitialReturningIsland(departedIsland);
+
+    setWorldVersion((version) => version + 1);
+  }, []);
+
+  return (
+    <IslandWorldContent
+      key={worldVersion}
+      initialReturningIsland={
+        initialReturningIsland
+      }
+      onDeparture={handleDeparture}
+    />
+  );
+}
+
+/**
+ * Renders the original Anadolu Adalari world
+ * and manages island selection, outbound journeys,
+ * reverse journeys, dialogs and educational navigation.
+ */
+function IslandWorldContent({
+  initialReturningIsland,
+  onDeparture,
+}: IslandWorldContentProps) {
+  const router = useRouter();
+
+  const [selectedIsland, setSelectedIsland] =
+    useState<IslandDefinition | null>(
+      initialReturningIsland
+    );
+
+  const [journeyStatus, setJourneyStatus] =
+    useState<JourneyStatus>(
+      initialReturningIsland
+        ? "returning"
+        : "idle"
+    );
+
+  const [
+    restoreReturnPosition,
+    setRestoreReturnPosition,
+  ] = useState(
+    initialReturningIsland !== null
+  );
+
+  const pendingFocusIslandId =
+    useRef<IslandDefinition["id"] | null>(
+      initialReturningIsland?.id ?? null
+    );
+
+  const pendingNavigationRef =
+    useRef<string | null>(null);
+
+  /**
+   * Start an island journey.
+   */
+  const handleIslandSelect = useCallback(
+    (island: IslandDefinition) => {
+      if (
+        journeyStatus !== "idle" ||
+        selectedIsland !== null
+      ) {
+        return;
+      }
+
+      pendingNavigationRef.current = null;
+
+      setSelectedIsland(island);
+      setJourneyStatus("traveling");
+    },
+    [journeyStatus, selectedIsland]
+  );
+
+  /**
+   * Cancel outbound travel or start
+   * the original island return animation.
+   */
   function handleIslandReset() {
     if (
       selectedIsland === null ||
@@ -72,6 +180,9 @@ export default function IslandWorld() {
     setJourneyStatus("idle");
   }
 
+  /**
+   * Complete the outbound island journey.
+   */
   const handleIslandArrival = useCallback(() => {
     setJourneyStatus((currentStatus) => {
       if (currentStatus !== "traveling") {
@@ -82,41 +193,89 @@ export default function IslandWorld() {
     });
   }, []);
 
+  /**
+   * Complete the original reverse journey
+   * and restore normal island interactions.
+   */
   const handleIslandReturnComplete =
     useCallback(() => {
+      setRestoreReturnPosition(false);
       setSelectedIsland(null);
       setJourneyStatus("idle");
-  }, []);
+    }, []);
 
+  /**
+   * Restore island keyboard focus after
+   * cancellation, dialog return or
+   * educational destination return.
+   */
   useEffect(() => {
-  if (journeyStatus !== "idle") {
-    return;
-  }
+    if (
+      journeyStatus !== "idle" ||
+      pendingFocusIslandId.current === null
+    ) {
+      return;
+    }
 
-  const islandId =
-    pendingFocusIslandId.current;
+    const islandId =
+      pendingFocusIslandId.current;
 
-  if (islandId === null) {
-    return;
-  }
-
-  const frameId =
-    requestAnimationFrame(() => {
-      document
-        .querySelector<SVGGElement>(
+    const frameId = requestAnimationFrame(() => {
+      const islandElement =
+        document.querySelector<SVGElement>(
           `#world-islands .island[data-i="${islandId}"]`
-        )
-        ?.focus({
-          preventScroll: true,
-        });
+        );
+
+      islandElement?.focus({
+        preventScroll: true,
+      });
 
       pendingFocusIslandId.current = null;
     });
 
-  return () => {
-    cancelAnimationFrame(frameId);
-  };
-}, [journeyStatus]);
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [journeyStatus]);
+
+  /**
+   * Navigate to an active educational destination
+   * after completing the original outbound journey.
+   */
+  useEffect(() => {
+    if (
+      journeyStatus !== "arrived" ||
+      !selectedIsland?.destinationHref
+    ) {
+      return;
+    }
+
+    const destinationHref =
+      selectedIsland.destinationHref;
+
+    if (
+      pendingNavigationRef.current ===
+      destinationHref
+    ) {
+      return;
+    }
+
+    pendingNavigationRef.current =
+      destinationHref;
+
+    // Preserve the selected island so the
+    // original reverse journey can be restored
+    // when returning to Anadolu Adalari.
+
+    onDeparture(selectedIsland);
+
+    router.push(destinationHref);
+  }, [
+    journeyStatus,
+    selectedIsland,
+    router,
+    onDeparture,
+  ]);
 
   return (
     <section
@@ -135,109 +294,32 @@ export default function IslandWorld() {
         preserveAspectRatio="xMidYMid slice"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <defs>
-          <linearGradient
-            id="traveler-cape"
-            x2="1"
-            y2="1"
-          >
-            <stop stopColor="#bd77f5" />
-            <stop offset="1" stopColor="#5633aa" />
-          </linearGradient>
-          {/* Original sky gradient */}
-          <linearGradient id="sky" x2="0" y2="1">
-            <stop stopColor="#249eea" />
-            <stop offset=".48" stopColor="#79e0fa" />
-            <stop offset="1" stopColor="#fff1ae" />
-          </linearGradient>
-
-          {/* Original island rock gradient */}
-          <linearGradient id="rock" x2=".7" y2="1">
-            <stop stopColor="#c5a27c" />
-            <stop offset="1" stopColor="#655b67" />
-          </linearGradient>
-
-          {/* Original island grass gradient */}
-          <linearGradient id="grass" x2="0" y2="1">
-            <stop stopColor="#b9ec61" />
-            <stop offset="1" stopColor="#46a86a" />
-          </linearGradient>
-
-          {/* Original waterfall gradient */}
-          <linearGradient id="water" x2="0" y2="1">
-            <stop stopColor="#f0ffff" />
-
-            <stop
-              offset="1"
-              stopColor="#7cd6e7"
-              stopOpacity="0"
-            />
-          </linearGradient>
-
-          {/* Original decorative tile pattern */}
-          <pattern
-            id="tile"
-            width="14"
-            height="14"
-            patternUnits="userSpaceOnUse"
-          >
-            <rect
-              width="14"
-              height="14"
-              fill="#12a9c6"
-            />
-
-            <path
-              d="M7 0 14 7 7 14 0 7Z"
-              fill="none"
-              stroke="#8cd5c8"
-            />
-          </pattern>
-
-          {/* Original stone wall pattern */}
-          <pattern
-            id="stone"
-            width="32"
-            height="16"
-            patternUnits="userSpaceOnUse"
-          >
-            <rect
-              width="32"
-              height="16"
-              fill="#e5c49b"
-            />
-
-            <path
-              d="M0 0H32 M0 8H32 M16 0V8 M8 8V16 M24 8V16"
-              stroke="#b89470"
-              strokeOpacity=".45"
-            />
-          </pattern>
-
-          {/* Original shadow filter */}
-          <filter id="shadow">
-            <feDropShadow
-              dx="0"
-              dy="12"
-              stdDeviation="12"
-              floodColor="#304e69"
-              floodOpacity=".3"
-            />
-          </filter>
-        </defs>
+        <WorldDefinitions />
 
         <WorldLandscape />
+
         <WorldIslands
-          selectedIslandId={selectedIsland?.id ?? null}
-          isReturning={journeyStatus === "returning"}
+          selectedIslandId={
+            selectedIsland?.id ?? null
+          }
+          isReturning={
+            journeyStatus === "returning"
+          }
+          restoreReturnPosition={
+            restoreReturnPosition
+          }
           onSelect={handleIslandSelect}
           onReset={handleIslandReset}
           onArrival={handleIslandArrival}
-          onReturnComplete={handleIslandReturnComplete}
+          onReturnComplete={
+            handleIslandReturnComplete
+          }
         />
+
         <WorldTravelers />
       </svg>
 
+      {/* Outbound island journey controls */}
       {selectedIsland &&
         journeyStatus === "traveling" && (
           <div
@@ -266,13 +348,15 @@ export default function IslandWorld() {
           </div>
         )}
 
-        {selectedIsland &&
-          journeyStatus === "arrived" && (
-            <IslandDialog
-              island={selectedIsland}
-              isOpen={true}
-              onBack={handleIslandReset}
-            />
+      {/* Prototype dialogs for inactive islands */}
+      {journeyStatus === "arrived" &&
+        selectedIsland &&
+        !selectedIsland.destinationHref && (
+          <IslandDialog
+            island={selectedIsland}
+            isOpen={true}
+            onBack={handleIslandReset}
+          />
         )}
 
       {/* Official Animathica brand logo */}

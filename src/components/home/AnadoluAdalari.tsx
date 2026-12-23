@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -11,9 +12,15 @@ import {
 import AnimathicaIntro from "./AnimathicaIntro";
 import IslandWorld from "./IslandWorld";
 
+import {
+  hasCompletedIntro,
+  markIntroCompleted,
+} from "./introSession";
+
 import styles from "./AnadoluAdalari.module.css";
 
 type HomepageStage =
+  | "initializing"
   | "intro"
   | "transitioning"
   | "world";
@@ -52,7 +59,7 @@ function getReducedMotionServerSnapshot() {
 
 export default function AnadoluAdalari() {
   const [stage, setStage] =
-    useState<HomepageStage>("intro");
+    useState<HomepageStage>("initializing");
 
   const [isReplay, setIsReplay] =
     useState(false);
@@ -62,6 +69,9 @@ export default function AnadoluAdalari() {
 
   const worldLayerRef =
     useRef<HTMLDivElement>(null);
+
+  const shouldFocusWorldRef =
+    useRef(false);
 
   const prefersReducedMotion =
     useSyncExternalStore(
@@ -74,15 +84,47 @@ export default function AnadoluAdalari() {
     stage === "transitioning";
 
   const showIntro =
-    stage !== "world";
+    stage === "intro" ||
+    stage === "transitioning";
 
   const showWorld =
-    stage !== "intro";
+    stage === "transitioning" ||
+    stage === "world";
+
+  // Determine the initial homepage stage
+  // after client-side hydration.
+  useEffect(() => {
+    const frameId =
+      window.requestAnimationFrame(() => {
+        const reducedMotion =
+          window.matchMedia(
+            REDUCED_MOTION_QUERY
+          ).matches;
+
+        if (
+          hasCompletedIntro() ||
+          reducedMotion
+        ) {
+          markIntroCompleted();
+          setStage("world");
+        } else {
+          setStage("intro");
+        }
+      });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, []);
 
   const handleIntroReady = useCallback(() => {
     const reducedMotion = window.matchMedia(
       REDUCED_MOTION_QUERY
     ).matches;
+
+    markIntroCompleted();
+
+    shouldFocusWorldRef.current = true;
 
     setStage((currentStage) => {
       if (currentStage !== "intro") {
@@ -139,9 +181,14 @@ export default function AnadoluAdalari() {
   }, [stage]);
 
   useEffect(() => {
-    if (stage !== "world") {
+    if (
+      stage !== "world" ||
+      !shouldFocusWorldRef.current
+    ) {
       return;
     }
+
+    shouldFocusWorldRef.current = false;
 
     if (
       window.matchMedia(
@@ -180,6 +227,7 @@ export default function AnadoluAdalari() {
           : "",
       ].join(" ")}
       data-homepage-stage={stage}
+      aria-busy={stage === "initializing"}
     >
       {showWorld && (
         <div

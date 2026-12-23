@@ -13,6 +13,7 @@ export interface IslandDefinition {
   x: number;
   y: number;
   topics: readonly string[];
+  destinationHref?: string;
 }
 
 export const WORLD_ISLANDS:
@@ -27,6 +28,7 @@ export const WORLD_ISLANDS:
         "Geometri",
         "Ondalık gösterimler",
       ],
+      destinationHref: "/tr/dersler/6-sinif/matematik",
     },
     {
       id: 1,
@@ -37,6 +39,7 @@ export const WORLD_ISLANDS:
         "Sinir sistemi",
         "Kuvvet ve hareket",
       ],
+      destinationHref: "/tr/dersler/6-sinif/fen-bilimleri",
     },
     {
       id: 2,
@@ -57,6 +60,7 @@ export const WORLD_ISLANDS:
         "Hedef sayı",
         "Bulmacalar",
       ],
+      destinationHref: "/tr/zihin-atolyesi",
     },
     {
       id: 4,

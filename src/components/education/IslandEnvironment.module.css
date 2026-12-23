@@ -1,0 +1,69 @@
+
+.environment {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+    #249eea,
+    #79e0fa,
+    #fff1ae
+  );
+
+  pointer-events: none;
+  user-select: none;
+
+  font-family:
+    "Nunito",
+    "Arial Rounded MT Bold",
+    "Trebuchet MS",
+    system-ui,
+    sans-serif;
+}
+
+.world {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  font-family: inherit;
+}
+
+/* Prevent the original island positions
+   from flashing before positioning. */
+
+.islands {
+  visibility: hidden;
+}
+
+.islands[data-ready="true"] {
+  visibility: visible;
+}
+
+/* Connecting paths are not needed
+   inside an educational destination. */
+
+.world :global(#world-paths) {
+  display: none;
+}
+
+/* Keep the educational background stationary. */
+
+.world :global(.float),
+.world :global(.cloud),
+.world :global(.fall),
+.world :global(.hover-scale) {
+  animation: none;
+  transition: none;
+}
+
+.world :global(.island) {
+  pointer-events: none;
+  cursor: default;
+}

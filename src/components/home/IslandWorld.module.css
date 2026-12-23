@@ -38,16 +38,15 @@
 .logo {
   position: absolute;
 
-  top: clamp(12px, 2.5vh, 28px);
+  top: 0;
   left: clamp(14px, 2.5vw, 40px);
 
   width: clamp(115px, 15vw, 245px);
   height: auto;
 
-  filter: drop-shadow(0 3px 8px #fff9);
+  transform: translateY(-25%);
 
   pointer-events: none;
-  user-select: none;
 }
 
 /* Original floating island animation */
@@ -231,4 +230,23 @@
   .world :global(#world-islands.returning .island) {
     transition: none;
   }
+}
+
+/* Remove pointer-based island focus outlines */
+
+.world :global(.island:focus:not(:focus-visible)) {
+  outline: none;
+}
+
+/* Preserve keyboard accessibility */
+
+.world :global(.island:focus-visible) {
+  outline: 3px solid #9c91f7;
+  outline-offset: 4px;
+}
+
+/* Remove the outline during an island journey */
+
+.world :global(.island.active) {
+  outline: none;
 }

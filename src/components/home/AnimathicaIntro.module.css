@@ -46,25 +46,53 @@
   justify-content: space-between;
   align-items: center;
 
-  padding: 20px clamp(18px, 5vw, 70px);
-
   font-size: 12px;
   letter-spacing: 0.12em;
   color: var(--muted);
 }
 
+.header {
+  position: relative;
+  flex-shrink: 0;
+
+  height: 72px;
+  padding: 0 clamp(18px, 5vw, 70px);
+
+  box-sizing: border-box;
+}
+
+.footer {
+  flex-shrink: 0;
+
+  padding: 20px clamp(18px, 5vw, 70px);
+}
+
 .headerLogo {
+  position: absolute;
+
+  top: 50%;
+  left: clamp(18px, 5vw, 70px);
+
+  transform: translateY(-50%);
+
   display: block;
+
   width: 140px;
   height: auto;
+
+  pointer-events: none;
 }
 
 .controls {
+  position: relative;
+
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
+
   gap: 8px;
+  margin-left: auto;
 }
 
 .button {
@@ -108,12 +136,32 @@
 }
 
 .stage {
-  position: relative;
-  width: min(100%, 1100px);
+  position: fixed;
+
+  top: 50%;
+  left: 50%;
+
+  translate: -50% -50%;
+
+  width: min(
+    100%,
+    1100px,
+    calc((100dvh - 160px) * 2)
+  );
+
   aspect-ratio: 2 / 1;
 
   display: grid;
   place-items: center;
+}
+
+.stage svg {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  overflow: visible;
 }
 
 .progress {
@@ -150,31 +198,40 @@
 }
 
 @media (max-width: 600px) {
-  .header,
-  .footer {
-    padding: 14px;
-    letter-spacing: 0;
-  }
+.header,
+.footer {
+  letter-spacing: 0;
+}
 
-  .header {
-    gap: 8px;
-  }
+.header {
+  height: 60px;
+  padding: 0 14px;
+  gap: 8px;
+}
 
-  .headerLogo {
-    width: 105px;
-  }
+.footer {
+  padding: 14px;
+}
+
+.headerLogo {
+  left: 14px;
+  width: 105px;
+}
 
   .controls {
     gap: 4px;
   }
 
-  .stage svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    transition: opacity 0.7s, transform 0.7s;
-  }
+.stage {
+  width: min(
+    100%,
+    calc((100dvh - 140px) * 2)
+  );
+}
+
+.stage svg {
+  transition: opacity 0.7s, transform 0.7s;
+}
 
   .footer {
     font-size: 10px;
@@ -206,10 +263,15 @@
 
 .brandLogo {
   display: block;
+
   width: min(76vw, 540px);
   height: auto;
   max-height: 30vh;
+
   object-fit: contain;
+
+  transform: scale(2);
+  transform-origin: center;
 
   filter: drop-shadow(
     0 10px 25px #8970cc25
@@ -278,6 +340,13 @@
 @media (max-width: 600px) {
   .brandLogo {
     width: 86vw;
+    transform: scale(1.6);
+  }
+}
+
+@media (max-height: 500px) {
+  .brandLogo {
+    transform: scale(1.4);
   }
 }
 
