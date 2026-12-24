@@ -26,13 +26,45 @@
     sans-serif;
 }
 
-.world {
-  display: block;
+/* Horizontally explorable island viewport */
+
+
+.worldViewport {
+  position: absolute;
+  inset: 0;
 
   width: 100%;
   height: 100%;
 
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pinch-zoom;
+
+  scrollbar-width: none;
+}
+
+.worldViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.world {
+  display: block;
+
+  width: 100%;
+  min-width: calc(100dvh * 16 / 9);
+  height: 100%;
+
   font-family: inherit;
+}
+
+/* Prevent manual exploration during island journeys */
+
+.portal:not([data-journey-status="idle"])
+  .worldViewport {
+  overflow-x: hidden;
+  touch-action: none;
 }
 
 .logo {
