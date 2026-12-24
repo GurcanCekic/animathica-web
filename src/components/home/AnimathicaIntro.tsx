@@ -4,6 +4,8 @@ import Image from "next/image";
 
 import IntroArtwork from "./IntroArtwork";
 import IntroBrand from "./IntroBrand";
+import SiteNavigation from
+  "@/components/navigation/SiteNavigation";
 
 import {
   startIntroAnimation,
@@ -216,6 +218,7 @@ export default function AnimathicaIntro({
         />
 
         <div className={styles.controls}>
+          <SiteNavigation variant="intro" />
           <button
             ref={skipButtonRef}
             id="skip"

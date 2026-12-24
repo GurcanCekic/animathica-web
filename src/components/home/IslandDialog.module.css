@@ -1,3 +1,4 @@
+
 .dialog {
   position: fixed;
   inset: 0;
@@ -41,7 +42,7 @@
 }
 
 .title {
-  margin: 24px 0;
+  margin: 24px 0 16px;
 
   font-size: clamp(28px, 4vw, 48px);
   font-weight: 800;
@@ -76,47 +77,92 @@
   outline-offset: 4px;
 }
 
-.topics {
+.availabilityLabel {
+  display: inline-block;
+
+  margin: 0 0 24px;
+  padding: 8px 18px;
+
+  border: 1px solid #e7c45b;
+  border-radius: 999px;
+
+  background: #fff3c9;
+  color: #70520b;
+
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.availabilityContent {
+  padding: clamp(20px, 4vw, 32px);
+
+  border: 1px solid #d5cce8;
+  border-radius: 20px;
+
+  background: #f2efff;
+}
+
+.availabilityTitle {
+  margin: 0 0 12px;
+
+  color: #30244d;
+
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.description {
+  margin: 0;
+
+  color: #655a76;
+
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.6;
+}
+
+.availableIslands {
   display: grid;
 
   grid-template-columns:
     repeat(auto-fit, minmax(160px, 1fr));
 
-  gap: 16px;
+  gap: 12px;
 
-  margin: 1em 0;
+  margin: 24px 0 0;
   padding: 0;
 
   list-style: none;
 }
 
-.topic {
+.availableIsland {
+  display: grid;
+  place-items: center;
+
   margin: 0;
-  padding: 26px 12px;
+  padding: 16px 12px;
 
-  border: 2px solid #9c91f7;
-  border-radius: 20px;
+  border: 1px solid #d5cce8;
+  border-radius: 14px;
 
-  background: #e9f9ff;
+  background: #fffdf7;
+  color: #30244d;
 
-  font-size: clamp(18px, 2vw, 25px);
-  font-weight: 800;
+  font-size: clamp(14px, 2vw, 17px);
+  font-weight: 700;
 
   overflow-wrap: anywhere;
 }
 
-.topic:nth-child(2) {
-  background: #fff3c9;
-  border-color: #ffd95c;
-}
-
-.topic:nth-child(3) {
-  background: #eaffd9;
-  border-color: #82d44d;
-}
-
 .footer {
+  display: block;
+
+  margin-top: 24px;
+
+  color: #655a76;
+
   font-size: 13px;
+  font-weight: 600;
 }
 
 @keyframes contentIn {
@@ -132,13 +178,13 @@
 }
 
 @media (max-width: 480px) {
-  .topics {
+  .availableIslands {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 8px;
   }
 
-  .topic {
-    padding: 18px 12px;
+  .availableIsland {
+    padding: 12px;
   }
 }
 

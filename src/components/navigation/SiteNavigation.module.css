@@ -1,0 +1,297 @@
+
+.navigation {
+  --nav-background: #100f25;
+  --nav-panel: #25223e;
+  --nav-text: #f8f5ff;
+  --nav-muted: #bcb6d4;
+  --nav-accent: #9c91f7;
+  --nav-focus: #ffd95c;
+  --nav-border: #ffffff26;
+
+  position: relative;
+
+  box-sizing: border-box;
+
+  color: var(--nav-text);
+
+  font-family:
+    "Nunito",
+    "Arial Rounded MT Bold",
+    "Trebuchet MS",
+    system-ui,
+    sans-serif;
+}
+
+/* Shared navigation controls */
+
+.desktopControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  box-sizing: border-box;
+  min-height: 44px;
+
+  padding: 10px 16px;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: transparent;
+  color: var(--nav-text);
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.control:hover {
+  background: #ffffff12;
+}
+
+.control[aria-current="page"],
+.control[data-active="true"],
+.control[aria-expanded="true"] {
+  border-color: #9c91f766;
+  background: #9c91f726;
+}
+
+.control:focus-visible,
+.menuLink:focus-visible {
+  outline: 3px solid var(--nav-focus);
+  outline-offset: 3px;
+}
+
+.compactControl {
+  display: none;
+}
+
+/* Shared disclosure panel */
+
+.panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+
+  box-sizing: border-box;
+
+  width: 280px;
+  max-width: calc(100vw - 32px);
+  max-height: 60dvh;
+
+  padding: 12px;
+
+  border: 1px solid var(--nav-border);
+  border-radius: 18px;
+
+  background: var(--nav-background);
+  color: var(--nav-text);
+
+  box-shadow: 0 16px 48px #100f254d;
+
+  overflow-y: auto;
+
+  z-index: 30;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.menuHeading {
+  margin: 8px 12px 10px;
+
+  color: var(--nav-muted);
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.menuList {
+  display: grid;
+  gap: 4px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+
+  box-sizing: border-box;
+  min-height: 44px;
+
+  padding: 12px;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  color: var(--nav-text);
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+
+  text-decoration: none;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.menuLink:hover {
+  background: #ffffff12;
+}
+
+.menuLink[aria-current="page"] {
+  border-color: #9c91f766;
+  background: #9c91f726;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+
+/* Anadolu Adalari floating navigation */
+
+.floating {
+  position: fixed;
+
+  bottom: max(
+    18px,
+    env(safe-area-inset-bottom)
+  );
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  padding: 3px;
+
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
+
+  background: #100f25ed;
+
+  box-shadow: 0 8px 32px #100f2533;
+
+  z-index: 15;
+}
+
+.floating .desktopControls {
+  gap: 2px;
+}
+
+.floating .control {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.floating .panel {
+  top: auto;
+  bottom: calc(100% + 12px);
+
+  right: auto;
+  left: 50%;
+
+  transform: translateX(-50%);
+}
+
+/* Introduction navigation */
+
+.intro .compactControl {
+  display: inline-flex;
+
+  border-color: #9c91f766;
+  background: #100f2580;
+}
+
+.intro .panel {
+  right: 0;
+}
+
+/* Educational destination header */
+
+.header .desktopControls {
+  gap: 2px;
+}
+
+.header .control {
+  padding-inline: 12px;
+}
+
+/* Compact navigation on smaller screens */
+
+@media (max-width: 767px) {
+  .floating {
+    bottom: max(
+      12px,
+      env(safe-area-inset-bottom)
+    );
+  }
+
+  .floating .desktopControls,
+  .header .desktopControls {
+    display: none;
+  }
+
+  .floating .compactControl,
+  .header .compactControl {
+    display: inline-flex;
+  }
+
+  .header .compactControl {
+    border-color: var(--nav-border);
+  }
+
+  .mobileOnly {
+    display: flex;
+  }
+
+  .panel {
+    width: 260px;
+  }
+
+  .intro .control {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .intro .panel {
+    position: fixed;
+
+    top: 68px;
+    right: 12px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .control,
+  .menuLink {
+    transition: none;
+  }
+}

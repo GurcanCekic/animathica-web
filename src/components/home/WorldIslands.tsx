@@ -52,6 +52,98 @@ const islandMarkup = {
   __html: worldIslandArtwork,
 };
 
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+const UNAVAILABLE_LABEL = "Henüz açık değil";
+
+/**
+ * Synchronize an island's availability label
+ * without modifying the original SVG artwork.
+ */
+function syncIslandAvailability(
+  island: SVGGElement,
+  definition: IslandDefinition
+) {
+  const isAvailable = Boolean(
+    definition.destinationHref
+  );
+
+  const floatingGroup =
+    island.querySelector<SVGGElement>(".float");
+
+  if (!floatingGroup) return;
+
+  const existingLabel =
+    floatingGroup.querySelector<SVGGElement>(
+      ".availability-label"
+    );
+
+  island.setAttribute(
+    "aria-label",
+    isAvailable
+      ? definition.name
+      : `${definition.name} — ${UNAVAILABLE_LABEL}`
+  );
+
+  // Available islands must not have a status label.
+
+  if (isAvailable) {
+    existingLabel?.remove();
+    return;
+  }
+
+  // Prevent duplicate labels during React updates.
+
+  if (existingLabel) return;
+
+  const label = document.createElementNS(
+    SVG_NAMESPACE,
+    "g"
+  );
+
+  label.setAttribute(
+    "class",
+    "availability-label"
+  );
+
+  label.setAttribute(
+    "transform",
+    "translate(0 68)"
+  );
+
+  label.setAttribute(
+    "aria-hidden",
+    "true"
+  );
+
+  const background = document.createElementNS(
+    SVG_NAMESPACE,
+    "rect"
+  );
+
+  background.setAttribute("x", "-95");
+  background.setAttribute("y", "-14");
+  background.setAttribute("width", "190");
+  background.setAttribute("height", "28");
+  background.setAttribute("rx", "14");
+
+  const text = document.createElementNS(
+    SVG_NAMESPACE,
+    "text"
+  );
+
+  text.setAttribute("x", "0");
+  text.setAttribute("y", "5");
+  text.setAttribute("text-anchor", "middle");
+
+  text.textContent = UNAVAILABLE_LABEL;
+
+  label.append(background, text);
+
+  floatingGroup.appendChild(label);
+}
+
 /**
  * Identify the island associated with
  * a mouse or keyboard event.
@@ -112,14 +204,24 @@ export default function WorldIslands({
     const hasSelection =
       selectedIslandId !== null;
 
-    islands.forEach((island) => {
-      const id = Number(
-        island.getAttribute("data-i")
-      );
 
-      const isActive =
-        hasSelection &&
-        id === selectedIslandId;
+  islands.forEach((island) => {
+    const id = Number(
+      island.getAttribute("data-i")
+    );
+
+    const definition = getIslandById(id);
+
+    if (definition) {
+      syncIslandAvailability(
+        island,
+        definition
+      );
+    }
+
+    const isActive =
+      hasSelection &&
+      id === selectedIslandId;
 
       const isDimmed =
         hasSelection &&

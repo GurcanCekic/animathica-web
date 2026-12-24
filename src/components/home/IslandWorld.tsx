@@ -16,6 +16,8 @@ import WorldLandscape from "./WorldLandscape";
 import WorldIslands from "./WorldIslands";
 import WorldTravelers from "./WorldTravelers";
 import IslandDialog from "./IslandDialog";
+import SiteNavigation from
+  "@/components/navigation/SiteNavigation";
 
 import type {
   IslandDefinition,
@@ -319,36 +321,38 @@ function IslandWorldContent({
         <WorldTravelers />
       </svg>
 
+
+
       {/* Outbound island journey controls */}
       {selectedIsland &&
         journeyStatus === "traveling" && (
-          <div
-            className={styles.selectionPanel}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                event.preventDefault();
-                handleIslandReset();
-              }
-            }}
-          >
-            <div role="status">
-              <span>Seçilen Ada</span>
-
-              <strong>
-                {selectedIsland.name}
-              </strong>
-            </div>
+          <>
+            <span
+              role="status"
+              className={styles.journeyAnnouncement}
+            >
+              {selectedIsland.name} adasına gidiliyor.
+            </span>
 
             <button
               type="button"
+              className={styles.cancelJourneyButton}
               onClick={handleIslandReset}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  handleIslandReset();
+                }
+              }}
+              aria-label="Ada yolculuğunu iptal et"
             >
-              Seçimi Kaldır
+              <span aria-hidden="true">×</span>
+              İptal
             </button>
-          </div>
+          </>
         )}
 
-      {/* Prototype dialogs for inactive islands */}
+      {/* Availability dialogs for unopened islands */}
       {journeyStatus === "arrived" &&
         selectedIsland &&
         !selectedIsland.destinationHref && (
@@ -368,6 +372,12 @@ function IslandWorldContent({
         sizes="(max-width: 766px) 115px, (max-width: 1633px) 15vw, 245px"
         className={styles.logo}
       />
+
+      {/* Independent educational navigation */}
+      {journeyStatus === "idle" && (
+        <SiteNavigation variant="floating" />
+      )}
+
     </section>
   );
 }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -6,8 +7,9 @@ import {
   type SyntheticEvent,
 } from "react";
 
-import type {
-  IslandDefinition,
+import {
+  WORLD_ISLANDS,
+  type IslandDefinition,
 } from "./worldIslandData";
 
 import styles from "./IslandDialog.module.css";
@@ -17,6 +19,10 @@ interface IslandDialogProps {
   isOpen: boolean;
   onBack: () => void;
 }
+
+const AVAILABLE_ISLANDS = WORLD_ISLANDS.filter(
+  (island) => Boolean(island.destinationHref)
+);
 
 export default function IslandDialog({
   island,
@@ -73,6 +79,7 @@ export default function IslandDialog({
       ref={dialogRef}
       className={styles.dialog}
       aria-labelledby="name"
+      aria-describedby="availability-description"
       onCancel={handleCancel}
     >
       <button
@@ -93,22 +100,42 @@ export default function IslandDialog({
         {island.name}
       </h1>
 
-      <ul
-        id="topics"
-        className={styles.topics}
+      <p className={styles.availabilityLabel}>
+        Henüz açık değil
+      </p>
+
+      <section
+        className={styles.availabilityContent}
+        aria-labelledby="availability-title"
       >
-        {island.topics.map((topic) => (
-          <li
-            key={topic}
-            className={styles.topic}
-          >
-            {topic}
-          </li>
-        ))}
-      </ul>
+        <h2
+          id="availability-title"
+          className={styles.availabilityTitle}
+        >
+          Bu ada henüz ziyarete açık değil!
+        </h2>
+
+        <p
+          id="availability-description"
+          className={styles.description}
+        >
+          Şimdilik aşağıdaki adaları keşfedebilirsin.
+        </p>
+
+        <ul className={styles.availableIslands}>
+          {AVAILABLE_ISLANDS.map((availableIsland) => (
+            <li
+              key={availableIsland.id}
+              className={styles.availableIsland}
+            >
+              {availableIsland.name}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <small className={styles.footer}>
-        Örnek içerikler · Prototip
+        Merak et. Keşfet. Güçlen.
       </small>
     </dialog>
   );

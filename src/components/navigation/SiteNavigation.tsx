@@ -1,0 +1,320 @@
+
+"use client";
+
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import {
+  markIntroCompleted,
+} from "@/components/home/introSession";
+
+import styles from "./SiteNavigation.module.css";
+
+type NavigationVariant =
+  | "floating"
+  | "intro"
+  | "header";
+
+interface SiteNavigationProps {
+  variant: NavigationVariant;
+}
+
+const LESSON_LINKS = [
+  {
+    label: "6. Sınıf Matematik",
+    href: "/tr/dersler/6-sinif/matematik",
+  },
+  {
+    label: "6. Sınıf Fen Bilimleri",
+    href: "/tr/dersler/6-sinif/fen-bilimleri",
+  },
+] as const;
+
+const WORKSHOP_LINK = {
+  label: "Zihin Atölyesi",
+  href: "/tr/zihin-atolyesi",
+};
+
+export default function SiteNavigation({
+  variant,
+}: SiteNavigationProps) {
+  const pathname = usePathname();
+
+  const [isOpen, setIsOpen] =
+    useState(false);
+
+  const navigationRef =
+    useRef<HTMLElement>(null);
+
+  const desktopButtonRef =
+    useRef<HTMLButtonElement>(null);
+
+  const compactButtonRef =
+    useRef<HTMLButtonElement>(null);
+
+  const activeTriggerRef =
+    useRef<HTMLButtonElement | null>(null);
+
+  const menuId = useId();
+
+  const isIntro = variant === "intro";
+
+  const isLessonsPage = LESSON_LINKS.some(
+    (link) => link.href === pathname
+  );
+
+  // Close the navigation when the user
+  // interacts outside its boundaries.
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleOutsideInteraction(
+      event: PointerEvent
+    ) {
+      if (
+        event.target instanceof Node &&
+        !navigationRef.current?.contains(
+          event.target
+        )
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    function handleEscape(
+      event: KeyboardEvent
+    ) {
+      if (event.key !== "Escape") return;
+
+      event.preventDefault();
+
+      setIsOpen(false);
+
+      activeTriggerRef.current?.focus({
+        preventScroll: true,
+      });
+    }
+
+    document.addEventListener(
+      "pointerdown",
+      handleOutsideInteraction
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handleOutsideInteraction
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, [isOpen]);
+
+  // Remember which button opened the menu
+  // so Escape can restore keyboard focus.
+
+  function toggleMenu(
+    trigger: HTMLButtonElement | null
+  ) {
+    activeTriggerRef.current = trigger;
+
+    setIsOpen((current) => !current);
+  }
+
+  // Direct educational navigation must not
+  // replay the introduction when returning.
+
+  function handleNavigation(href: string) {
+    if (href !== "/") {
+      markIntroCompleted();
+    }
+
+    setIsOpen(false);
+  }
+
+  return (
+    <nav
+      ref={navigationRef}
+      className={[
+        styles.navigation,
+        styles[variant],
+      ].join(" ")}
+      aria-label="Ana gezinme"
+      onBlur={(event) => {
+        if (
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(
+            event.relatedTarget
+          )
+        ) {
+          setIsOpen(false);
+        }
+      }}
+    >
+      {!isIntro && (
+        <div className={styles.desktopControls}>
+          <Link
+            href="/"
+            className={styles.control}
+            aria-current={
+              pathname === "/"
+                ? "page"
+                : undefined
+            }
+            onClick={() => handleNavigation("/")}
+          >
+            Ana Sayfa
+          </Link>
+
+          <button
+            ref={desktopButtonRef}
+            type="button"
+            className={styles.control}
+            aria-expanded={isOpen}
+            aria-controls={menuId}
+            data-active={isLessonsPage}
+            onClick={() =>
+              toggleMenu(desktopButtonRef.current)
+            }
+          >
+            Dersler
+
+            <span aria-hidden="true">
+              {isOpen ? "▴" : "▾"}
+            </span>
+          </button>
+
+          <Link
+            href={WORKSHOP_LINK.href}
+            className={styles.control}
+            aria-current={
+              pathname === WORKSHOP_LINK.href
+                ? "page"
+                : undefined
+            }
+            onClick={() =>
+              handleNavigation(WORKSHOP_LINK.href)
+            }
+          >
+            {WORKSHOP_LINK.label}
+          </Link>
+        </div>
+      )}
+
+      <button
+        ref={compactButtonRef}
+        type="button"
+        className={[
+          styles.control,
+          styles.compactControl,
+        ].join(" ")}
+        aria-expanded={isOpen}
+        aria-controls={menuId}
+        onClick={() =>
+          toggleMenu(compactButtonRef.current)
+        }
+      >
+        {!isIntro && (
+          <span aria-hidden="true">
+            {isOpen ? "×" : "☰"}
+          </span>
+        )}
+
+        {isIntro
+          ? "Derslere Git"
+          : isOpen
+            ? "Kapat"
+            : "Menü"}
+
+        {isIntro && (
+          <span aria-hidden="true">
+            {isOpen ? "▴" : "▾"}
+          </span>
+        )}
+      </button>
+
+      <div
+        id={menuId}
+        className={styles.panel}
+        hidden={!isOpen}
+      >
+        {!isIntro && (
+          <Link
+            href="/"
+            className={[
+              styles.menuLink,
+              styles.mobileOnly,
+            ].join(" ")}
+            aria-current={
+              pathname === "/"
+                ? "page"
+                : undefined
+            }
+            onClick={() => handleNavigation("/")}
+          >
+            Ana Sayfa
+          </Link>
+        )}
+
+        <p className={styles.menuHeading}>
+          6. SINIF DERSLERİ
+        </p>
+
+        <ul className={styles.menuList}>
+          {LESSON_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className={styles.menuLink}
+                aria-current={
+                  pathname === link.href
+                    ? "page"
+                    : undefined
+                }
+                onClick={() =>
+                  handleNavigation(link.href)
+                }
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <Link
+          href={WORKSHOP_LINK.href}
+          className={[
+            styles.menuLink,
+            isIntro ? "" : styles.mobileOnly,
+          ].join(" ")}
+          aria-current={
+            pathname === WORKSHOP_LINK.href
+              ? "page"
+              : undefined
+          }
+          onClick={() =>
+            handleNavigation(WORKSHOP_LINK.href)
+          }
+        >
+          {WORKSHOP_LINK.label}
+        </Link>
+      </div>
+    </nav>
+  );
+}

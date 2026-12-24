@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import IslandEnvironment from "./IslandEnvironment";
+import SiteNavigation from
+  "@/components/navigation/SiteNavigation";
 
 import type { IslandId } from
   "@/components/home/worldIslandData";
@@ -43,6 +45,8 @@ export default function EducationalDestination({
                 className={styles.logo}
               />
             </Link>
+
+            <SiteNavigation variant="header" />
 
             <Link
               href="/"
