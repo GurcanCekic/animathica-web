@@ -4,6 +4,10 @@ import type { Metadata } from "next";
 import EducationalDestination from
   "@/components/education/EducationalDestination";
 
+import {
+  educationalDemoContent,
+} from "@/data/education/demoContent";
+
 export const metadata: Metadata = {
   title: "Zihin Atölyesi | Animathica",
   description:
@@ -19,6 +23,9 @@ export default function MindWorkshopPage() {
       title="Zihin Atölyesi"
       eyebrow="DÜŞÜN · KEŞFET · GÜÇLEN"
       description="Eğlenceli bulmacalar ve zihinsel meydan okumalarla düşünme becerilerini geliştir."
+      sectionTitle="Etkinlikleri Keşfet"
+      sectionDescription="Aşağıdaki kartlar tasarım amaçlı örnek etkinliklerdir. Henüz erişilebilir etkinlikler değildir."
+      items={educationalDemoContent["mind-workshop"]}
     />
   );
 }

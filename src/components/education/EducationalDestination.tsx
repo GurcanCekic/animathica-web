@@ -5,6 +5,11 @@ import Link from "next/link";
 import IslandEnvironment from "./IslandEnvironment";
 import SiteNavigation from
   "@/components/navigation/SiteNavigation";
+import type {
+  EducationalDemoItem,
+} from "@/data/education/demoContent";
+
+import EducationalGrid from "./EducationalGrid";
 
 import type { IslandId } from
   "@/components/home/worldIslandData";
@@ -16,6 +21,9 @@ interface EducationalDestinationProps {
   title: string;
   eyebrow: string;
   description: string;
+  sectionTitle: string;
+  sectionDescription: string;
+  items: readonly EducationalDemoItem[];
 }
 
 export default function EducationalDestination({
@@ -23,9 +31,15 @@ export default function EducationalDestination({
   title,
   eyebrow,
   description,
+  sectionTitle,
+  sectionDescription,
+  items,
 }: EducationalDestinationProps) {
   return (
-    <div className={styles.page}>
+    <div
+      className={styles.page}
+      data-island-id={islandId}
+    >
       <IslandEnvironment islandId={islandId} />
 
       <div className={styles.surface}>
@@ -73,27 +87,11 @@ export default function EducationalDestination({
             </p>
           </section>
 
-          <section
-            className={styles.placeholder}
-            aria-labelledby="coming-soon-title"
-          >
-            <span
-              className={styles.symbol}
-              aria-hidden="true"
-            >
-              ✦
-            </span>
-
-            <h2 id="coming-soon-title">
-              Çok yakında!
-            </h2>
-
-            <p>
-              Eğitim içeriklerimiz hazırlanıyor.
-              Birlikte keşfedeceğimiz pek çok konu
-              bizi bekliyor.
-            </p>
-          </section>
+          <EducationalGrid
+            title={sectionTitle}
+            description={sectionDescription}
+            items={items}
+          />
         </main>
 
         <footer className={styles.footer}>

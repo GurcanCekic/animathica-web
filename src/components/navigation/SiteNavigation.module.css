@@ -22,6 +22,12 @@
     sans-serif;
 }
 
+/* Educational header typography */
+
+.navigation.header {
+  font-family: inherit;
+}
+
 /* Shared navigation controls */
 
 .desktopControls {
