@@ -346,3 +346,104 @@ font-family:
     transition: none;
   }
 }
+
+
+/* Neutral educational environment */
+
+.page[data-environment="neutral"] {
+  --accent: #9c91f7;
+  --accent-soft: #9c91f71f;
+
+  background: var(--surface);
+}
+
+.page[data-environment="neutral"]::before {
+  display: none;
+}
+
+.page[data-environment="neutral"] .hero {
+  background:
+    radial-gradient(
+      ellipse at top right,
+      var(--accent-soft),
+      transparent 65%
+    ),
+    var(--surface);
+}
+
+/* Educational breadcrumbs */
+
+.breadcrumbs {
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.breadcrumbList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.breadcrumbItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbSeparator {
+  flex-shrink: 0;
+
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.breadcrumbLink {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.breadcrumbLink:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.breadcrumbLink:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.breadcrumbCurrent {
+  color: var(--text);
+  font-weight: 800;
+}
+
+@media (max-width: 767px) {
+  .breadcrumbs {
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+
+  .breadcrumbList {
+    gap: 4px 8px;
+  }
+
+  .breadcrumbItem {
+    gap: 8px;
+  }
+}

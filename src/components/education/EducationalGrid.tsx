@@ -5,6 +5,10 @@ import type {
   EducationalDemoItem,
 } from "@/data/education/demoContent";
 
+import type {
+  EducationalCardItem,
+} from "./educationalCardTypes";
+
 import EducationalCard from "./EducationalCard";
 
 import styles from "./EducationalGrid.module.css";
@@ -12,7 +16,9 @@ import styles from "./EducationalGrid.module.css";
 interface EducationalGridProps {
   title: string;
   description?: string;
-  items: readonly EducationalDemoItem[];
+  items: readonly (
+    EducationalDemoItem | EducationalCardItem
+  )[];
 }
 
 export default function EducationalGrid({

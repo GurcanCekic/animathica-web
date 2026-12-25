@@ -206,3 +206,72 @@
     font-size: 20px;
   }
 }
+
+/* Card-specific accent overrides */
+
+.card[data-accent="mathematics"] {
+  --accent: #38bdf8;
+  --accent-soft: #38bdf81f;
+}
+
+.card[data-accent="science"] {
+  --accent: #34d399;
+  --accent-soft: #34d3991f;
+}
+
+.card[data-accent="mind-workshop"] {
+  --accent: #ffd95c;
+  --accent-soft: #ffd95c1f;
+}
+
+.card[data-accent="neutral"] {
+  --accent: #9c91f7;
+  --accent-soft: #9c91f71f;
+}
+
+/* Navigable educational cards */
+
+.linkCard {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.linkCard:focus-visible {
+  outline: 3px solid var(--yellow, #ffd95c);
+  outline-offset: 5px;
+}
+
+.navigationFooter {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.arrow {
+  margin-inline-start: auto;
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .linkCard:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 24%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linkCard {
+    transition: none;
+  }
+
+  .linkCard:hover {
+    transform: none;
+  }
+}

@@ -2,12 +2,21 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import type { ReactNode } from "react";
+
 import IslandEnvironment from "./IslandEnvironment";
+import EducationalSession from "./EducationalSession";
+
 import SiteNavigation from
   "@/components/navigation/SiteNavigation";
+
 import type {
   EducationalDemoItem,
 } from "@/data/education/demoContent";
+
+import type {
+  EducationalCardItem,
+} from "./educationalCardTypes";
 
 import EducationalGrid from "./EducationalGrid";
 
@@ -16,31 +25,73 @@ import type { IslandId } from
 
 import styles from "./EducationalDestination.module.css";
 
-interface EducationalDestinationProps {
-  islandId: IslandId;
+interface EducationalBreadcrumbItem {
+  readonly label: string;
+  readonly href?: string;
+}
+
+interface EducationalDestinationBaseProps {
+  islandId?: IslandId;
   title: string;
   eyebrow: string;
   description: string;
+  breadcrumbs?: readonly EducationalBreadcrumbItem[];
+}
+
+interface EducationalDestinationGridProps {
   sectionTitle: string;
   sectionDescription: string;
-  items: readonly EducationalDemoItem[];
+  items: readonly (
+    EducationalDemoItem | EducationalCardItem
+  )[];
+  children?: never;
 }
+
+interface EducationalDestinationCustomProps {
+  children: ReactNode;
+  sectionTitle?: never;
+  sectionDescription?: never;
+  items?: never;
+}
+
+interface EducationalBreadcrumbItem {
+  readonly label: string;
+  readonly href?: string;
+}
+
+type EducationalDestinationProps =
+  EducationalDestinationBaseProps &
+    (
+      | EducationalDestinationGridProps
+      | EducationalDestinationCustomProps
+    );
 
 export default function EducationalDestination({
   islandId,
   title,
   eyebrow,
   description,
+  breadcrumbs,
   sectionTitle,
   sectionDescription,
   items,
+  children,
 }: EducationalDestinationProps) {
+  const isImmersive = islandId !== undefined;
+
   return (
     <div
       className={styles.page}
       data-island-id={islandId}
+      data-environment={
+        isImmersive ? "island" : "neutral"
+      }
     >
-      <IslandEnvironment islandId={islandId} />
+      {islandId !== undefined ? (
+        <IslandEnvironment islandId={islandId} />
+      ) : (
+        <EducationalSession />
+      )}
 
       <div className={styles.surface}>
         <header className={styles.header}>
@@ -62,17 +113,69 @@ export default function EducationalDestination({
 
             <SiteNavigation variant="header" />
 
-            <Link
-              href="/"
-              className={styles.homeLink}
-            >
-              <span aria-hidden="true">←</span>
-              Adalara dön
-            </Link>
+            {isImmersive && (
+              <Link
+                href="/"
+                className={styles.homeLink}
+              >
+                <span aria-hidden="true">←</span>
+                Adalara dön
+              </Link>
+            )}
           </div>
         </header>
 
         <main className={styles.main}>
+
+          {breadcrumbs && breadcrumbs.length > 0 && (
+            <nav
+              className={styles.breadcrumbs}
+              aria-label="Sayfa konumu"
+            >
+              <ol className={styles.breadcrumbList}>
+                {breadcrumbs.map((breadcrumb, index) => {
+                  const isCurrent =
+                    index === breadcrumbs.length - 1;
+
+                  return (
+                    <li
+                      key={index}
+                      className={styles.breadcrumbItem}
+                    >
+                      {index > 0 && (
+                        <span
+                          className={styles.breadcrumbSeparator}
+                          aria-hidden="true"
+                        >
+                          ›
+                        </span>
+                      )}
+
+                      {isCurrent ? (
+                        <span
+                          className={styles.breadcrumbCurrent}
+                          aria-current="page"
+                        >
+                          {breadcrumb.label}
+                        </span>
+                      ) : breadcrumb.href ? (
+                        <Link
+                          href={breadcrumb.href}
+                          className={styles.breadcrumbLink}
+                          prefetch={false}
+                        >
+                          {breadcrumb.label}
+                        </Link>
+                      ) : (
+                        <span>{breadcrumb.label}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          )}
+
           <section className={styles.hero}>
             <p className={styles.eyebrow}>
               {eyebrow}
@@ -87,11 +190,16 @@ export default function EducationalDestination({
             </p>
           </section>
 
-          <EducationalGrid
-            title={sectionTitle}
-            description={sectionDescription}
-            items={items}
-          />
+          {items !== undefined &&
+          sectionTitle !== undefined ? (
+            <EducationalGrid
+              title={sectionTitle}
+              description={sectionDescription}
+              items={items}
+            />
+          ) : (
+            children
+          )}
         </main>
 
         <footer className={styles.footer}>

@@ -1,13 +1,19 @@
 
+import Link from "next/link";
+
 import type {
   EducationalCardIcon,
   EducationalDemoItem,
 } from "@/data/education/demoContent";
 
+import type {
+  EducationalCardItem,
+} from "./educationalCardTypes";
+
 import styles from "./EducationalCard.module.css";
 
 interface EducationalCardProps {
-  item: EducationalDemoItem;
+  item: EducationalDemoItem | EducationalCardItem;
 }
 
 const iconSymbols: Record<EducationalCardIcon, string> = {
@@ -17,14 +23,12 @@ const iconSymbols: Record<EducationalCardIcon, string> = {
   ruler: "↔",
   lightbulb: "✦",
   compass: "✧",
-
   planet: "◎",
   leaf: "❋",
   flask: "⚗",
   motion: "↗",
   energy: "ϟ",
   microscope: "⊕",
-
   puzzle: "◇",
   numbers: "123",
   eye: "◉",
@@ -33,18 +37,51 @@ const iconSymbols: Record<EducationalCardIcon, string> = {
   brain: "?",
 };
 
+function normalizeCardItem(
+  item: EducationalDemoItem | EducationalCardItem,
+): EducationalCardItem {
+  if ("categoryLabel" in item) {
+    return item;
+  }
+
+  return {
+    id: item.id,
+    title: item.title,
+    description: item.description,
+    icon: item.icon,
+    categoryLabel:
+      item.category === "unit"
+        ? "Örnek ünite"
+        : "Örnek etkinlik",
+    footerLabel: "Tasarım örneği",
+  };
+}
+
+function isInternalHref(
+  href: string | undefined,
+): href is string {
+  return (
+    typeof href === "string" &&
+    href.startsWith("/") &&
+    !href.startsWith("//") &&
+    !href.includes("\\") &&
+    !/[\s\u0000-\u001f\u007f]/.test(href)
+  );
+}
+
 export default function EducationalCard({
   item,
 }: EducationalCardProps) {
-  const symbol = iconSymbols[item.icon];
+  const card = normalizeCardItem(item);
 
-  const categoryLabel =
-    item.category === "unit"
-      ? "Örnek ünite"
-      : "Örnek etkinlik";
+  const symbol = iconSymbols[card.icon];
 
-  return (
-    <article className={styles.card}>
+  const href = isInternalHref(card.href)
+    ? card.href
+    : undefined;
+
+  const content = (
+    <>
       <div
         className={styles.visual}
         aria-hidden="true"
@@ -60,26 +97,65 @@ export default function EducationalCard({
 
       <div className={styles.content}>
         <p className={styles.category}>
-          {categoryLabel}
+          {card.categoryLabel}
         </p>
 
         <h3 className={styles.title}>
-          {item.title}
+          {card.title}
         </h3>
 
         <p className={styles.description}>
-          {item.description}
+          {card.description}
         </p>
       </div>
 
-      <div className={styles.footer}>
-        <span
-          className={styles.statusDot}
-          aria-hidden="true"
-        />
+      <div
+        className={
+          href
+            ? `${styles.footer} ${styles.navigationFooter}`
+            : styles.footer
+        }
+      >
+        {!href && (
+          <span
+            className={styles.statusDot}
+            aria-hidden="true"
+          />
+        )}
 
-        <span>Tasarım örneği</span>
+        <span>{card.footerLabel}</span>
+
+        {href && (
+          <span
+            className={styles.arrow}
+            aria-hidden="true"
+          >
+            →
+          </span>
+        )}
       </div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className={`${styles.card} ${styles.linkCard}`}
+        data-accent={card.accent}
+        prefetch={false}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <article
+      className={styles.card}
+      data-accent={card.accent}
+    >
+      {content}
     </article>
   );
 }

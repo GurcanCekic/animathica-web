@@ -26,6 +26,12 @@ interface SiteNavigationProps {
   variant: NavigationVariant;
 }
 
+
+const LESSONS_OVERVIEW_LINK = {
+  label: "Tüm Dersler",
+  href: "/tr/dersler",
+} as const;
+
 const LESSON_LINKS = [
   {
     label: "6. Sınıf Matematik",
@@ -66,9 +72,11 @@ export default function SiteNavigation({
 
   const isIntro = variant === "intro";
 
-  const isLessonsPage = LESSON_LINKS.some(
-    (link) => link.href === pathname
-  );
+  const isLessonsPage =
+    pathname === LESSONS_OVERVIEW_LINK.href ||
+    pathname.startsWith(
+      `${LESSONS_OVERVIEW_LINK.href}/`
+    );
 
   // Close the navigation when the user
   // interacts outside its boundaries.
@@ -271,6 +279,23 @@ export default function SiteNavigation({
             Ana Sayfa
           </Link>
         )}
+
+        <Link
+          href={LESSONS_OVERVIEW_LINK.href}
+          className={styles.menuLink}
+          aria-current={
+            pathname === LESSONS_OVERVIEW_LINK.href
+              ? "page"
+              : undefined
+          }
+          onClick={() =>
+            handleNavigation(
+              LESSONS_OVERVIEW_LINK.href,
+            )
+          }
+        >
+          {LESSONS_OVERVIEW_LINK.label}
+        </Link>
 
         <p className={styles.menuHeading}>
           6. SINIF DERSLERİ
