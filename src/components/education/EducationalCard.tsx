@@ -107,6 +107,19 @@ export default function EducationalCard({
         <p className={styles.description}>
           {card.description}
         </p>
+
+        {card.metadataLabel && (
+          <p className={styles.metadata}>
+            <span
+              className={styles.metadataIcon}
+              aria-hidden="true"
+            >
+              ▤
+            </span>
+
+            <span>{card.metadataLabel}</span>
+          </p>
+        )}
       </div>
 
       <div

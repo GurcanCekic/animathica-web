@@ -24,6 +24,7 @@ export interface EducationalCardItem {
   readonly icon: EducationalCardIcon;
   readonly categoryLabel: string;
   readonly footerLabel: string;
+  readonly metadataLabel?: string;
   readonly accent?: EducationalCardAccent;
   readonly href?: string;
 }

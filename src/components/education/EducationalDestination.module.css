@@ -48,24 +48,27 @@ font-family:
   pointer-events: none;
 }
 
-/* Destination-specific educational accents */
+/* Independent educational accent identities */
 
-.page[data-island-id="0"] {
+.page[data-accent="mathematics"] {
   --accent: #38bdf8;
   --accent-soft: #38bdf81f;
 }
 
-.page[data-island-id="1"] {
+.page[data-accent="science"] {
   --accent: #34d399;
   --accent-soft: #34d3991f;
 }
 
-.page[data-island-id="3"] {
+.page[data-accent="mind-workshop"] {
   --accent: #ffd95c;
   --accent-soft: #ffd95c1f;
 }
 
-/* Full-height educational surface */
+.page[data-accent="neutral"] {
+  --accent: #9c91f7;
+  --accent-soft: #9c91f71f;
+}
 
 /* Full-height educational surface */
 
@@ -347,13 +350,37 @@ font-family:
   }
 }
 
+/* Focused educational environment */
+
+.page[data-environment="focused"] {
+  --environment-overlay: rgb(11 16 32 / 78%);
+
+  background: var(--surface);
+}
+
+.page[data-environment="focused"]::before {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent,
+      var(--surface) 85%
+    ),
+    var(--environment-overlay);
+}
+
+.page[data-environment="focused"] .hero {
+  background:
+    radial-gradient(
+      ellipse at top right,
+      var(--accent-soft),
+      transparent 65%
+    ),
+    rgb(11 16 32 / 95%);
+}
 
 /* Neutral educational environment */
 
 .page[data-environment="neutral"] {
-  --accent: #9c91f7;
-  --accent-soft: #9c91f71f;
-
   background: var(--surface);
 }
 

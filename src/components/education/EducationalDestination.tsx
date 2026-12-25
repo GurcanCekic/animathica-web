@@ -16,6 +16,7 @@ import type {
 
 import type {
   EducationalCardItem,
+  EducationalCardAccent,
 } from "./educationalCardTypes";
 
 import EducationalGrid from "./EducationalGrid";
@@ -30,8 +31,15 @@ interface EducationalBreadcrumbItem {
   readonly href?: string;
 }
 
+type EducationalEnvironment =
+  | "island"
+  | "focused"
+  | "neutral";
+
 interface EducationalDestinationBaseProps {
   islandId?: IslandId;
+  accent?: EducationalCardAccent;
+  environment?: EducationalEnvironment;
   title: string;
   eyebrow: string;
   description: string;
@@ -54,11 +62,6 @@ interface EducationalDestinationCustomProps {
   items?: never;
 }
 
-interface EducationalBreadcrumbItem {
-  readonly label: string;
-  readonly href?: string;
-}
-
 type EducationalDestinationProps =
   EducationalDestinationBaseProps &
     (
@@ -66,8 +69,28 @@ type EducationalDestinationProps =
       | EducationalDestinationCustomProps
     );
 
+function getDefaultAccent(
+  islandId?: IslandId,
+): EducationalCardAccent {
+  switch (islandId) {
+    case 0:
+      return "mathematics";
+
+    case 1:
+      return "science";
+
+    case 3:
+      return "mind-workshop";
+
+    default:
+      return "neutral";
+  }
+}
+
 export default function EducationalDestination({
   islandId,
+  accent,
+  environment,
   title,
   eyebrow,
   description,
@@ -77,17 +100,27 @@ export default function EducationalDestination({
   items,
   children,
 }: EducationalDestinationProps) {
-  const isImmersive = islandId !== undefined;
+  const resolvedAccent =
+    accent ?? getDefaultAccent(islandId);
+
+  const resolvedEnvironment: EducationalEnvironment =
+    islandId === undefined
+      ? "neutral"
+      : environment ?? "island";
+
+  const hasIslandEnvironment =
+    islandId !== undefined &&
+    resolvedEnvironment !== "neutral";
 
   return (
     <div
       className={styles.page}
       data-island-id={islandId}
-      data-environment={
-        isImmersive ? "island" : "neutral"
-      }
+      data-accent={resolvedAccent}
+      data-environment={resolvedEnvironment}
     >
-      {islandId !== undefined ? (
+      {hasIslandEnvironment &&
+      islandId !== undefined ? (
         <IslandEnvironment islandId={islandId} />
       ) : (
         <EducationalSession />
@@ -113,7 +146,7 @@ export default function EducationalDestination({
 
             <SiteNavigation variant="header" />
 
-            {isImmersive && (
+            {hasIslandEnvironment && (
               <Link
                 href="/"
                 className={styles.homeLink}

@@ -444,7 +444,7 @@ test("22 - Incomplete published resources are rejected", () => {
   );
 });
 
-test("23 - Original dataset remains valid after negative tests", () => {
+test("23 - Every generated topic route is unique and resolvable", () => {
   const result = validateCurriculumData(curriculumData);
 
   assert.equal(
