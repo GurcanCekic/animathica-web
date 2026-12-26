@@ -145,17 +145,77 @@
 
 /* Demonstration status */
 
-.lessonFooter {
+
+/* Lesson navigation */
+
+.lessonStatus {
   display: flex;
+  flex: 1 1 200px;
   align-items: center;
   gap: 8px;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.6;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lessonLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.lessonArrow {
+  flex-shrink: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.lessonLink:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lessonLink:hover {
+    background: var(--accent);
+    color: var(--surface);
+  }
+}
+
+@media (max-width: 767px) {
+  .lessonFooter {
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .lessonStatus {
+    flex-basis: 100%;
+  }
+
+  .lessonLink {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lessonLink {
+    transition: none;
+  }
 }
 
 .statusDot {

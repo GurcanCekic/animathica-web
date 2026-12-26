@@ -11,6 +11,7 @@ import { getSubjectPresentation } from "./curriculumPresentation";
 
 import {
   resolveDemoTopicRoute,
+  resolveDemoLessonRoute,
   getDemoLessons,
   getDemoResources,
 } from "@/data/education/curriculumDemo";
@@ -53,18 +54,34 @@ export default function CurriculumTopicPage({
 
   const lessons = getDemoLessons(topic.id);
 
+  const topicHref =
+    `/tr/dersler/${grade.slug}/${subject.slug}/${unit.slug}/${topic.slug}`;
+
   const items: LessonListItem[] = lessons.map(
     (lesson) => {
-      const resources = getDemoResources(lesson.id);
+      const resources = getDemoResources(
+        lesson.id,
+      );
+
+      const lessonRoute = resolveDemoLessonRoute(
+        subject.slug,
+        unit.slug,
+        topic.slug,
+        lesson.slug,
+      );
 
       return {
         lesson,
         resourceTypes: resources.map(
           (resource) => resource.type,
         ),
+        href: lessonRoute
+          ? `${topicHref}/${lesson.slug}`
+          : undefined,
       };
     },
   );
+
 
   const subjectLabel =
     `${grade.title} ${subject.title}`;

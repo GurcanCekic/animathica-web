@@ -1,4 +1,4 @@
-
+import Link from "next/link";
 import { useId } from "react";
 
 import type {
@@ -11,6 +11,7 @@ import styles from "./LessonList.module.css";
 export interface LessonListItem {
   readonly lesson: Lesson;
   readonly resourceTypes: readonly ResourceType[];
+  readonly href?: string;
 }
 
 interface LessonListProps {
@@ -65,7 +66,7 @@ export default function LessonList({
 
       {items.length > 0 ? (
         <ol className={styles.list}>
-          {items.map(({ lesson, resourceTypes }) => {
+          {items.map(({ lesson, resourceTypes, href }) => {
             const lessonNumber = String(
               lesson.order,
             ).padStart(2, "0");
@@ -134,15 +135,36 @@ export default function LessonList({
                   </div>
 
                   <div className={styles.lessonFooter}>
-                    <span
-                      className={styles.statusDot}
-                      aria-hidden="true"
-                    />
+                    <div className={styles.lessonStatus}>
+                      <span
+                        className={styles.statusDot}
+                        aria-hidden="true"
+                      />
 
-                    <span>
-                      Örnek ders · İçerik hazırlanıyor
-                    </span>
+                      <span>
+                        Örnek ders · İçerik hazırlanıyor
+                      </span>
+                    </div>
+
+                    {href && (
+                      <Link
+                        href={href}
+                        prefetch={false}
+                        className={styles.lessonLink}
+                        aria-label={`${lesson.title} — Dersi İncele`}
+                      >
+                        <span>Dersi İncele</span>
+
+                        <span
+                          className={styles.lessonArrow}
+                          aria-hidden="true"
+                        >
+                          →
+                        </span>
+                      </Link>
+                    )}
                   </div>
+
                 </article>
               </li>
             );

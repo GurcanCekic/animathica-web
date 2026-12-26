@@ -247,6 +247,7 @@ export function getDemoResources(
   );
 }
 
+
 // --------------------------------------------------
 // Route resolution contracts
 // --------------------------------------------------
@@ -264,6 +265,11 @@ export interface DemoUnitRoute
 export interface DemoTopicRoute
   extends DemoUnitRoute {
   readonly topic: Topic;
+}
+
+export interface DemoLessonRoute
+  extends DemoTopicRoute {
+  readonly lesson: Lesson;
 }
 
 // --------------------------------------------------
@@ -355,6 +361,44 @@ export function resolveDemoTopicRoute(
   };
 }
 
+
+// --------------------------------------------------
+// Lesson route resolution
+// --------------------------------------------------
+
+export function resolveDemoLessonRoute(
+  subjectSlug: string,
+  unitSlug: string,
+  topicSlug: string,
+  lessonSlug: string,
+): DemoLessonRoute | undefined {
+  const topicRoute = resolveDemoTopicRoute(
+    subjectSlug,
+    unitSlug,
+    topicSlug,
+  );
+
+  if (!topicRoute) {
+    return undefined;
+  }
+
+  const lesson = getDemoLessons(
+    topicRoute.topic.id,
+  ).find(
+    (item) => item.slug === lessonSlug,
+  );
+
+  if (!lesson) {
+    return undefined;
+  }
+
+  return {
+    ...topicRoute,
+    lesson,
+  };
+}
+
+
 // --------------------------------------------------
 // Static route parameter contracts
 // --------------------------------------------------
@@ -367,6 +411,11 @@ export interface DemoUnitRouteParams {
 export interface DemoTopicRouteParams
   extends DemoUnitRouteParams {
   readonly topicSlug: string;
+}
+
+export interface DemoLessonRouteParams
+  extends DemoTopicRouteParams {
+  readonly lessonSlug: string;
 }
 
 // --------------------------------------------------
@@ -404,5 +453,36 @@ export function getDemoTopicRouteParams():
             }),
           ),
       ),
+  );
+}
+
+
+// --------------------------------------------------
+// Valid static lesson route combinations
+// --------------------------------------------------
+
+export function getDemoLessonRouteParams():
+  DemoLessonRouteParams[] {
+  return getDemoTopicRouteParams().flatMap(
+    (topicParams) => {
+      const topicRoute = resolveDemoTopicRoute(
+        topicParams.subjectSlug,
+        topicParams.unitSlug,
+        topicParams.topicSlug,
+      );
+
+      if (!topicRoute) {
+        return [];
+      }
+
+      return getDemoLessons(
+        topicRoute.topic.id,
+      ).map(
+        (lesson) => ({
+          ...topicParams,
+          lessonSlug: lesson.slug,
+        }),
+      );
+    },
   );
 }

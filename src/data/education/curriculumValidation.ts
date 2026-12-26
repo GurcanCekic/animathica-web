@@ -14,6 +14,10 @@ import type {
   CurriculumEntity,
 } from "./curriculumTypes";
 
+import {
+  validateResourceUrl,
+} from "./resourceUrlValidation";
+
 export interface CurriculumValidationResult {
   readonly isValid: boolean;
   readonly errors: readonly string[];
@@ -373,6 +377,22 @@ export function validateCurriculumData(
       errors.push(
         `Published resource is incomplete: ${resource.id}`,
       );
+    }
+
+    // Validate every supplied external resource URL.
+
+    if (resource.url !== null) {
+      const urlValidation = validateResourceUrl(
+        resource.type,
+        resource.provider,
+        resource.url,
+      );
+
+      if (!urlValidation.isValid) {
+        errors.push(
+          `Invalid resource URL: ${resource.id} (${urlValidation.error})`,
+        );
+      }
     }
   }
 

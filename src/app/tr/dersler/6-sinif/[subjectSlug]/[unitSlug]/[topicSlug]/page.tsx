@@ -2,6 +2,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { Suspense } from "react";
+
+import CurriculumLoading from
+  "@/components/education/CurriculumLoading";
+
 import CurriculumTopicPage from
   "@/components/education/CurriculumTopicPage";
 
@@ -55,7 +60,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function TopicPage({
+
+async function TopicContent({
   params,
 }: TopicPageProps) {
   const {
@@ -70,5 +76,15 @@ export default async function TopicPage({
       unitSlug={unitSlug}
       topicSlug={topicSlug}
     />
+  );
+}
+
+export default function TopicPage({
+  params,
+}: TopicPageProps) {
+  return (
+    <Suspense fallback={<CurriculumLoading />}>
+      <TopicContent params={params} />
+    </Suspense>
   );
 }

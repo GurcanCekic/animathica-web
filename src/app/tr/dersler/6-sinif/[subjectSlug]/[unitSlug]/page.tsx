@@ -6,6 +6,11 @@ import { notFound } from "next/navigation";
 import CurriculumUnitPage from
   "@/components/education/CurriculumUnitPage";
 
+import { Suspense } from "react";
+
+import CurriculumLoading from
+  "@/components/education/CurriculumLoading";
+
 import {
   getDemoUnitRouteParams,
   resolveDemoUnitRoute,
@@ -47,15 +52,29 @@ export async function generateMetadata({
   };
 }
 
-export default async function UnitPage({
+
+async function UnitContent({
   params,
 }: UnitPageProps) {
-  const { subjectSlug, unitSlug } = await params;
+  const {
+    subjectSlug,
+    unitSlug,
+  } = await params;
 
   return (
     <CurriculumUnitPage
       subjectSlug={subjectSlug}
       unitSlug={unitSlug}
     />
+  );
+}
+
+export default function UnitPage({
+  params,
+}: UnitPageProps) {
+  return (
+    <Suspense fallback={<CurriculumLoading />}>
+      <UnitContent params={params} />
+    </Suspense>
   );
 }
