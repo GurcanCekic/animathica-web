@@ -170,7 +170,8 @@
   background: #ffffff12;
 }
 
-.menuLink[aria-current="page"] {
+.menuLink[aria-current="page"],
+.menuLink[data-active="true"] {
   border-color: #9c91f766;
   background: #9c91f726;
 }

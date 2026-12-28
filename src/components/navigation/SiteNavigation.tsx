@@ -26,7 +26,6 @@ interface SiteNavigationProps {
   variant: NavigationVariant;
 }
 
-
 const LESSONS_OVERVIEW_LINK = {
   label: "Tüm Dersler",
   href: "/tr/dersler",
@@ -47,6 +46,17 @@ const WORKSHOP_LINK = {
   label: "Zihin Atölyesi",
   href: "/tr/zihin-atolyesi",
 };
+
+const SUPPORTING_LINKS = [
+  {
+    label: "Hakkımızda",
+    href: "/tr/hakkimizda",
+  },
+  {
+    label: "İletişim",
+    href: "/tr/iletisim",
+  },
+] as const;
 
 export default function SiteNavigation({
   variant,
@@ -76,6 +86,12 @@ export default function SiteNavigation({
     pathname === LESSONS_OVERVIEW_LINK.href ||
     pathname.startsWith(
       `${LESSONS_OVERVIEW_LINK.href}/`
+    );
+
+  const isWorkshopPage =
+    pathname === WORKSHOP_LINK.href ||
+    pathname.startsWith(
+      `${WORKSHOP_LINK.href}/`
     );
 
   // Close the navigation when the user
@@ -145,8 +161,8 @@ export default function SiteNavigation({
     setIsOpen((current) => !current);
   }
 
-  // Direct educational navigation must not
-  // replay the introduction when returning.
+  // Direct navigation must not replay
+  // the introduction when returning.
 
   function handleNavigation(href: string) {
     if (href !== "/") {
@@ -175,6 +191,8 @@ export default function SiteNavigation({
         }
       }}
     >
+      {/* Desktop navigation */}
+
       {!isIntro && (
         <div className={styles.desktopControls}>
           <Link
@@ -211,6 +229,7 @@ export default function SiteNavigation({
           <Link
             href={WORKSHOP_LINK.href}
             className={styles.control}
+            data-active={isWorkshopPage}
             aria-current={
               pathname === WORKSHOP_LINK.href
                 ? "page"
@@ -222,8 +241,28 @@ export default function SiteNavigation({
           >
             {WORKSHOP_LINK.label}
           </Link>
+
+          {SUPPORTING_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={styles.control}
+              aria-current={
+                pathname === link.href
+                  ? "page"
+                  : undefined
+              }
+              onClick={() =>
+                handleNavigation(link.href)
+              }
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
       )}
+
+      {/* Introduction and compact navigation */}
 
       <button
         ref={compactButtonRef}
@@ -245,7 +284,7 @@ export default function SiteNavigation({
         )}
 
         {isIntro
-          ? "Derslere Git"
+          ? "Menü"
           : isOpen
             ? "Kapat"
             : "Menü"}
@@ -257,28 +296,28 @@ export default function SiteNavigation({
         )}
       </button>
 
+      {/* Shared disclosure panel */}
+
       <div
         id={menuId}
         className={styles.panel}
         hidden={!isOpen}
       >
-        {!isIntro && (
-          <Link
-            href="/"
-            className={[
-              styles.menuLink,
-              styles.mobileOnly,
-            ].join(" ")}
-            aria-current={
-              pathname === "/"
-                ? "page"
-                : undefined
-            }
-            onClick={() => handleNavigation("/")}
-          >
-            Ana Sayfa
-          </Link>
-        )}
+        <Link
+          href="/"
+          className={[
+            styles.menuLink,
+            isIntro ? "" : styles.mobileOnly,
+          ].join(" ")}
+          aria-current={
+            pathname === "/"
+              ? "page"
+              : undefined
+          }
+          onClick={() => handleNavigation("/")}
+        >
+          Ana Sayfa
+        </Link>
 
         <Link
           href={LESSONS_OVERVIEW_LINK.href}
@@ -290,7 +329,7 @@ export default function SiteNavigation({
           }
           onClick={() =>
             handleNavigation(
-              LESSONS_OVERVIEW_LINK.href,
+              LESSONS_OVERVIEW_LINK.href
             )
           }
         >
@@ -328,6 +367,7 @@ export default function SiteNavigation({
             styles.menuLink,
             isIntro ? "" : styles.mobileOnly,
           ].join(" ")}
+          data-active={isWorkshopPage}
           aria-current={
             pathname === WORKSHOP_LINK.href
               ? "page"
@@ -339,6 +379,27 @@ export default function SiteNavigation({
         >
           {WORKSHOP_LINK.label}
         </Link>
+
+        {SUPPORTING_LINKS.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={[
+              styles.menuLink,
+              isIntro ? "" : styles.mobileOnly,
+            ].join(" ")}
+            aria-current={
+              pathname === link.href
+                ? "page"
+                : undefined
+            }
+            onClick={() =>
+              handleNavigation(link.href)
+            }
+          >
+            {link.label}
+          </Link>
+        ))}
       </div>
     </nav>
   );
